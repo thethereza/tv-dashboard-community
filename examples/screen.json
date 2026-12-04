@@ -1,0 +1,16 @@
+{
+  "id": "home",
+  "title": "Welcome",
+  "columns": 2,
+  "background": "solid",
+  "panels": [
+    {
+      "id": "welcome",
+      "type": "html",
+      "title": "At a glance",
+      "html": "<p>A local, static dashboard panel.</p>",
+      "action_id": "html",
+      "span": 2
+    }
+  ]
+}

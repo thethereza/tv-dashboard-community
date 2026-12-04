@@ -1,0 +1,9 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+
+feedparser>=6,<7
+icalendar>=6,<8
+recurring-ical-events>=3,<4
+
+mutagen>=1.47,<2
+Pillow>=11,<14

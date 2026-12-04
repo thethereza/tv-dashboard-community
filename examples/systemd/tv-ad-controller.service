@@ -1,0 +1,14 @@
+[Unit]
+Description=TV Dashboard HDMI ad controller
+After=network-online.target
+
+[Service]
+User=tv-ad-controller
+WorkingDirectory=/opt/tv-dashboard
+ExecStart=/opt/tv-dashboard/.venv/bin/python -m ad_overlay.controller --config /etc/tv-ad-controller/config.json
+UMask=0077
+NoNewPrivileges=true
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

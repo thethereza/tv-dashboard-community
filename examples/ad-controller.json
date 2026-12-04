@@ -1,0 +1,10 @@
+{
+  "hyperhdr": "ws://127.0.0.1:8090",
+  "hyperhdr_token_file": ".runtime/hyperhdr-token",
+  "receiver_token_file": ".runtime/receiver-token",
+  "profile": "ad_overlay/ad-profile.json",
+  "tv": "http://tv-receiver.example:5002",
+  "status_port": 8767,
+  "feeds": [],
+  "news_cache": ".runtime/ad-news.json"
+}

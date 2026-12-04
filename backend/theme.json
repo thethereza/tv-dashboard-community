@@ -1,0 +1,13 @@
+{
+  "background": "#080F1B",
+  "panel": "#112033",
+  "panelOpacity": 0.94,
+  "accent": "#8BD7E8",
+  "text": "#F0F4F7",
+  "cornerRadius": 18,
+  "titleSize": 22,
+  "bodySize": 17,
+  "panelPadding": 18,
+  "muted": "#8299AD",
+  "warm": "#F1CB91"
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=TV Dashboard backend
+After=network-online.target
+
+[Service]
+User=tv-dashboard
+WorkingDirectory=/opt/tv-dashboard
+ExecStart=/opt/tv-dashboard/.venv/bin/python -m backend.run
+UMask=0077
+NoNewPrivileges=true
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

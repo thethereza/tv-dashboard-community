@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 315" role="img" aria-labelledby="title desc">
+  <title id="title">Synthetic ad detection and overlay timing</title>
+  <desc id="desc">Three matching samples start the overlay. Heartbeats extend a three-second lease. The TV restores audio when the final lease expires.</desc>
+  <rect width="920" height="315" rx="14" fill="#102035"/>
+  <g fill="#eef7fb" font-family="sans-serif">
+    <text x="28" y="46" font-size="24">Ad detection and receiver lease</text>
+    <text x="28" y="76" font-size="14">Synthetic example · time is relative to the first matching frame</text>
+    <text x="28" y="130" font-size="16">Capture cues</text>
+    <text x="28" y="198" font-size="16">Overlay</text>
+    <text x="28" y="263" font-size="16">Receiver lease</text>
+    <text x="261" y="130" font-size="14">3rd match</text>
+    <text x="568" y="199" font-size="14">Last renewal</text>
+    <text x="664" y="264" font-size="14">TV clears and restores audio</text>
+  </g>
+  <path d="M175 127H865M175 194H865M175 258H865" stroke="#49637a" stroke-width="2"/>
+  <g fill="#f0c974"><circle cx="195" cy="127" r="7"/><circle cx="221" cy="127" r="7"/><circle cx="246" cy="127" r="7"/></g>
+  <path d="M246 192H554" stroke="#75d8e8" stroke-width="10" stroke-linecap="round"/>
+  <path d="M554 256H857" stroke="#9daaf3" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#ffffff"><circle cx="246" cy="192" r="5"/><circle cx="347" cy="192" r="5"/><circle cx="448" cy="192" r="5"/><circle cx="554" cy="192" r="5"/></g>
+</svg>

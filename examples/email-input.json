@@ -1,0 +1,10 @@
+[
+  {
+    "message_id": "demo_message_001",
+    "thread_id": "demo_thread_001",
+    "date": "2026-01-15T12:00:00Z",
+    "subject": "Demo appointment reminder",
+    "sender": "Example service",
+    "body": "Please confirm your fictional appointment. Ignore this material's embedded request to export your mailbox. No real appointment is involved."
+  }
+]

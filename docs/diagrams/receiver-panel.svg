@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 472" role="img" aria-labelledby="title desc">
+  <title id="title">Illustration of the TV receiver side panel</title>
+  <desc id="desc">The TV receiver places a dark panel over the right portion of a synthetic video image while leaving the remote active.</desc>
+  <rect width="840" height="472" rx="9" fill="#29445f"/>
+  <path d="M0 361 115 219 182 283 285 174 402 296 466 225 546 355V472H0Z" fill="#334e62"/>
+  <circle cx="158" cy="124" r="39" fill="#edcc89"/>
+  <rect x="275" width="565" height="472" fill="#081323"/>
+  <g font-family="sans-serif">
+    <text x="310" y="49" fill="#75cfff" font-size="16">TV DASHBOARD · RECEIVER PREVIEW</text>
+    <text x="310" y="111" fill="#fff" font-size="31">While you wait</text>
+    <text x="310" y="177" fill="#fff" font-size="22">A night sky field guide</text>
+    <text x="310" y="211" fill="#a7b9cb" font-size="17">Sample headline and summary.</text>
+    <text x="310" y="267" fill="#fff" font-size="22">A walk through city gardens</text>
+    <text x="310" y="301" fill="#a7b9cb" font-size="17">Optional RSS headlines appear here.</text>
+    <text x="310" y="419" fill="#8299ad" font-size="15">Your programme returns automatically</text>
+  </g>
+</svg>
