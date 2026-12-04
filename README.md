@@ -1,13 +1,19 @@
 # TV Dashboard
 
-TV Dashboard is a self-hosted dashboard for Android TV and Fire TV. A Python
-backend serves the screen layout and data, and a native Kotlin and Jetpack
-Compose app renders it for the TV remote. The app can show weather, calendars,
-news, music controls, and shortcuts to installed TV apps.
+TV Dashboard is a self-hosted replacement dashboard for **Fire TV and Android TV**
+with optional **ad blocking** and a **home automation interface**. Use the TV
+remote to launch apps, check weather and calendars, browse news, control music,
+and run configured Home Assistant actions, such as switching an amplifier or
+starting a movie scene.
 
-![Demo weather screen showing current conditions, an hourly forecast, and a temperature chart](docs/screenshots/weather-demo.png)
+![Fire TV dashboard with app shortcuts, weather, news and home automation controls](docs/screenshots/fire-tv-dashboard.webp)
 
-*Weather detail on Fire TV with sample data.*
+*The dashboard running on Fire TV. Private fields are masked.*
+
+![Fire TV dashboard screensaver with an animated kaleidoscope background and a compact information rail](docs/screenshots/fire-tv-screensaver.webp)
+
+*The dashboard’s video screensaver with private fields masked. Background by
+[Colors Motion Graphics](https://www.pexels.com/video/pulsating-purple-and-blue-neon-kaleidoscope-36029108/).*
 
 ## How it works
 
@@ -21,6 +27,38 @@ The backend serves sample screens until you configure live content. This lets
 you get the app connected before adding accounts, feeds, or other services.
 Use the remote's directional buttons to move between panels, OK to open a
 detail view, and Back to return. The TV app launches installed apps locally.
+
+## How ad blocking works
+
+An HDMI splitter sends the same Fire TV output to the display and to a USB
+capture dongle connected to a Raspberry Pi. On the Pi, HyperHDR supplies
+preview frames to the Python detector over a local WebSocket. The detector
+looks for calibrated visual cues, such as a narrow yellow marker or a
+high-contrast **Ad** label, where the streaming player shows its ad badge.
+At up to four frames per second, it takes three consecutive matches to
+confirm an ad and two misses to clear it.
+
+During a confirmed ad, the detector sends short, authenticated renewals to the
+Android TV overlay receiver. The receiver covers part or all of the picture and
+mutes audio while the ad plays. It clears the overlay and restores audio when
+the ad ends, or within three seconds of the last renewal if contact is lost.
+The player continues to run underneath,
+so playback resumes at the end of the break. Optional foreground-app checks
+limit detection to supported players. The capture branch is upstream of the
+overlay, which lets the detector keep seeing the original badge while the
+overlay is visible.
+
+### Hardware used in this setup
+
+| Part | Role | Price paid |
+| --- | --- | ---: |
+| [Sewell SW-33063 EchoSplit 1×2 HDMI splitter with downscaling](https://sewelldirect.com/products/echosplit-1x2-hdmi-splitter-with-downscaling) | Sends HDMI to the TV and a downscaled feed to the capture dongle | $11 |
+| Generic video capture card listed as **4K USB 3.0 HDMI to USB-C, 1080p60 HDMI Capture Card** | Sends the HDMI capture branch to the Raspberry Pi over USB | $16 |
+| Raspberry Pi already running [HyperHDR](https://github.com/awawa-dev/HyperHDR) for Ambilight | Supplies the local capture feed and runs the detector | Already on hand |
+
+The prices are what I paid for the splitter and dongle. See the
+[ad-blocking setup guide](docs/modules/ad-blocking.md) for wiring, network
+topology, configuration, and detector calibration.
 
 ## Run the demo
 

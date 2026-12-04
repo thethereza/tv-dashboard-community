@@ -8,6 +8,9 @@ names and versions before redistributing a packaged build.
 
 HyperHDR, OpenClaw, media players and Android system services are separate
 software that users install themselves. The standalone receiver contains no
-third-party TV overlay APK or decoded application code. The screenshots show
-the dashboard's sample data, and all detector images used in tests are created
-synthetically.
+third-party TV overlay APK or decoded application code. The documentation
+includes sample-data screenshots and redacted live captures.
+The screensaver screenshot incorporates a still from [Colors Motion Graphics’
+Pulsating Purple and Blue Neon Kaleidoscope](https://www.pexels.com/video/pulsating-purple-and-blue-neon-kaleidoscope-36029108/)
+under the [Pexels License](https://www.pexels.com/license/). All detector images
+used in tests are created synthetically.
