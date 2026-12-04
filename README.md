@@ -6,6 +6,30 @@ remote to launch apps, check weather and calendars, browse news, control music,
 and run configured Home Assistant actions, such as switching an amplifier or
 starting a movie scene.
 
+## System overview
+
+![Wiring diagram showing the Fire TV Dashboard app and Python backend, HDMI splitter, USB capture into the Raspberry Pi, HyperHDR and Ambilight, and the ad overlay on Google TV](docs/diagrams/tv-dashboard-wiring.png)
+
+[Open the full-size vector diagram](docs/diagrams/tv-dashboard-wiring.svg).
+
+The diagram shows both systems in one installation. They run independently.
+For the [dashboard](#dashboard), install the TV app and run the Python backend
+on a host the TV app can reach. For [ad blocking](#ad-blocking), start with an
+HDMI source, a capture host and a compatible TV running the overlay receiver.
+You can set up either system on its own.
+
+## Dashboard
+
+The native app on the Fire TV Stick opens an authenticated connection to the
+Python backend on port 8766. It makes HTTP requests for screens and remote
+actions and receives screen updates over a WebSocket. The backend starts with
+demo data. When configured, it fetches weather, calendars, news and email,
+controls music, and sends actions to Home Assistant. The TV app launches
+installed streaming apps directly on the stick.
+
+Use the remote's directional buttons to move between panels, OK to open a
+detail view, and Back to return.
+
 ![Fire TV dashboard with app shortcuts, weather, news and home automation controls](docs/screenshots/fire-tv-dashboard.webp)
 
 *The dashboard running on Fire TV. Private fields are masked.*
@@ -15,54 +39,9 @@ starting a movie scene.
 *The dashboard’s video screensaver with private fields masked. Background by
 [Colors Motion Graphics](https://www.pexels.com/video/pulsating-purple-and-blue-neon-kaleidoscope-36029108/).*
 
-## How it works
+### Run the demo
 
-```mermaid
-flowchart LR
-    Sources["Sample data or configured sources"] --> Backend["Python backend"]
-    Backend <-->|"Authenticated requests and screen updates"| TV["Android TV or Fire TV"]
-```
-
-The backend serves sample screens until you configure live content. This lets
-you get the app connected before adding accounts, feeds, or other services.
-Use the remote's directional buttons to move between panels, OK to open a
-detail view, and Back to return. The TV app launches installed apps locally.
-
-## How ad blocking works
-
-An HDMI splitter sends the same Fire TV output to the display and to a USB
-capture dongle connected to a Raspberry Pi. On the Pi, HyperHDR supplies
-preview frames to the Python detector over a local WebSocket. The detector
-looks for calibrated visual cues, such as a narrow yellow marker or a
-high-contrast **Ad** label, where the streaming player shows its ad badge.
-At up to four frames per second, it takes three consecutive matches to
-confirm an ad and two misses to clear it.
-
-During a confirmed ad, the detector sends short, authenticated renewals to the
-Android TV overlay receiver. The receiver covers part or all of the picture and
-mutes audio while the ad plays. It clears the overlay and restores audio when
-the ad ends, or within three seconds of the last renewal if contact is lost.
-The player continues to run underneath,
-so playback resumes at the end of the break. Optional foreground-app checks
-limit detection to supported players. The capture branch is upstream of the
-overlay, which lets the detector keep seeing the original badge while the
-overlay is visible.
-
-### Hardware used in this setup
-
-| Part | Role | Price paid |
-| --- | --- | ---: |
-| [Sewell SW-33063 EchoSplit 1×2 HDMI splitter with downscaling](https://sewelldirect.com/products/echosplit-1x2-hdmi-splitter-with-downscaling) | Sends HDMI to the TV and a downscaled feed to the capture dongle | $11 |
-| Generic video capture card listed as **4K USB 3.0 HDMI to USB-C, 1080p60 HDMI Capture Card** | Sends the HDMI capture branch to the Raspberry Pi over USB | $16 |
-| Raspberry Pi already running [HyperHDR](https://github.com/awawa-dev/HyperHDR) for Ambilight | Supplies the local capture feed and runs the detector | Already on hand |
-
-The prices are what I paid for the splitter and dongle. See the
-[ad-blocking setup guide](docs/modules/ad-blocking.md) for wiring, network
-topology, configuration, and detector calibration.
-
-## Run the demo
-
-### 1. Start the Python backend
+#### 1. Start the Python backend
 
 On the machine that will host the backend, run these commands from the
 repository root. The example uses Python 3.11 or newer and a Unix shell.
@@ -77,7 +56,7 @@ The backend listens on port **8766**. It generates a connection token in
 `.runtime/token` on first start. Keep that file private. Use plain HTTP only
 on a trusted local network.
 
-### 2. Build and install the TV app
+#### 2. Build and install the TV app
 
 Install JDK 17, Android SDK Platform 35, Build Tools 35.0.0, and Platform Tools.
 Set `ANDROID_HOME` to the SDK directory or configure the SDK in Android Studio.
@@ -95,7 +74,7 @@ With ADB debugging enabled and your TV authorized, install the APK. Run
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### 3. Connect the app to the backend
+#### 3. Connect the app to the backend
 
 1. Open **TV Dashboard** on the TV.
 2. Enter the backend URL as reachable from the TV, for example
@@ -105,7 +84,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 
 The Menu button opens the connection screen on supported remotes.
 
-## Add live content
+### Add live content
 
 - Use `.runtime/content.json` for weather, RSS, calendar, and screensaver
   settings. The backend reads this file at runtime. Keep private calendar
@@ -118,13 +97,10 @@ The Menu button opens the connection screen on supported remotes.
 - Home Assistant, MPD, Spotify, and OpenClaw integrations require their own
   services and configuration. See the adapter code in `backend/` before
   enabling them. The demo works without these integrations.
-- The separate controller in `ad_overlay/` requires a compatible capture setup
-  and an overlay receiver. The Android app in `android/` works without it.
+See the [dashboard module guide](docs/modules/index.md) and the
+[OpenClaw email prompt and setup](docs/modules/email.md).
 
-See the [module guide](docs/modules/index.md), [OpenClaw email prompt and setup](docs/modules/email.md),
-and [ad detection, HyperHDR and TV receiver setup](docs/modules/ad-blocking.md).
-
-## Customize screens
+### Customize screens
 
 Edit `backend/theme.json` to adjust colors and panel styling. Set
 `DASHBOARD_SCREEN_FILE` to a screen JSON file to supply a custom layout.
@@ -134,6 +110,55 @@ shape of a screen document. HTML panels display static content.
 ![A custom HTML panel displaying sample text inside the TV app](docs/screenshots/custom-panel-demo.png)
 
 *Custom HTML panel with sample text.*
+
+## Ad blocking
+
+### Video and control flows
+
+1. **Fire TV → splitter → Google TV via HDMI.** The splitter sends the
+   streaming player's picture and audio to the TV's HDMI input and a second
+   HDMI output to the capture dongle. On a compatible splitter that second
+   output can be downscaled for capture.
+2. **Capture dongle → Raspberry Pi via USB.** HyperHDR opens the USB video
+   device and exposes preview frames. The capture comes from the splitter
+   upstream of the TV overlay, so the detector keeps seeing the original
+   ad markers while the overlay is visible.
+3. **HyperHDR → Python detector over loopback.** On the same Pi, the detector
+   reads frames from HyperHDR's authenticated WebSocket, typically on port
+   8090. It checks calibrated regions for cues such as a narrow yellow marker
+   or a high-contrast **Ad** label. At up to four samples per second, three
+   consecutive matches confirm an ad and two misses clear it. An optional
+   foreground-app check limits detection to configured players.
+4. **Python detector → TV overlay receiver over the network.** The detector
+   sends authenticated HTTP show, renew and clear messages directly to the
+   receiver on Google TV, by default on TCP port 5002. The receiver draws a
+   full-screen cover or side panel and mutes TV media audio while the ad
+   continues playing. It removes the overlay and restores the audio it muted
+   on clear or after three seconds without a renewal.
+5. **RSS → Python detector → overlay text.** An optional background worker
+   on the Pi fetches and caches configured feeds, such as the BBC World and
+   Guardian feeds pictured above. The detector includes selected stories in
+   its overlay messages. The receiver renders the text it is sent.
+6. **HyperHDR → Ambilight LEDs.** In the pictured setup, HyperHDR uses the
+   same video feed to drive the strip behind the TV over GPIO/PWM.
+   The LED strip is optional for ad blocking.
+
+Keep HyperHDR and the detector on the same capture host for loopback access.
+The Pi needs a trusted LAN or isolated TV segment that reaches the overlay
+receiver. Enable outbound web access from the Pi if you configure RSS. The
+dashboard app uses its own connection to the backend.
+
+### Hardware used in this setup
+
+| Part | Role | Price paid |
+| --- | --- | ---: |
+| [Sewell SW-33063 EchoSplit 1×2 HDMI splitter with downscaling](https://sewelldirect.com/products/echosplit-1x2-hdmi-splitter-with-downscaling) | Sends HDMI to the TV and a downscaled feed to the capture dongle | $11 |
+| Generic video capture card listed as **4K USB 3.0 HDMI to USB-C, 1080p60 HDMI Capture Card** | Sends the HDMI capture branch to the Raspberry Pi over USB | $16 |
+| Raspberry Pi already running [HyperHDR](https://github.com/awawa-dev/HyperHDR) for Ambilight | Supplies the local capture feed and runs the detector | Already on hand |
+
+The prices are what I paid for the splitter and dongle. See the
+[ad-blocking setup guide](docs/modules/ad-blocking.md) for wiring, network
+topology, configuration, and detector calibration.
 
 ## Development
 

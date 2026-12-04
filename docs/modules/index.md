@@ -1,4 +1,4 @@
-# Optional modules
+# Optional dashboard modules
 
 The dashboard displays demo data without a live configuration. To configure an
 installation, run `umask 077`, copy [the example configuration](../../examples/dashboard.json)
@@ -20,9 +20,10 @@ working directory. Keep runtime files, keys, calendar URLs and media outside Git
 | Shared volume | `audio_output.sink` and a working PulseAudio/PipeWire session for the backend user. | Run `pactl get-sink-volume @DEFAULT_SINK@` as that user. |
 | OpenClaw chat | `openclaw_chat.executable` on a host where the backend user can access the gateway. | Use a dedicated TV conversation and send a test question. |
 | Email | Public example prompt, validated local JSON publisher, and a TV reveal control. | Start with synthetic data. [Email setup](email.md) |
-| Ad blocking | HDMI capture, HyperHDR, Python detector, and standalone Android receiver. | Follow the loopback status and calibration checks. [Ad blocking setup](ad-blocking.md) |
 
 With both music integrations enabled, the backend can coordinate playback between
 them. Enable shared volume separately. Keep the dashboards and third-party
 services behind a trusted network boundary. Use the [systemd examples](../../examples/systemd)
 for separate, unprivileged services if you need automatic Linux startup.
+
+The HDMI ad blocker can run on its own. See the [ad-blocking setup guide](ad-blocking.md).

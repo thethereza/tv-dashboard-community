@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="974" viewBox="0 0 1520 974" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">TV Dashboard wiring</title>
+  <desc id="diagram-desc">The Fire TV dashboard talks to a Python backend over the network. Fire TV HDMI goes through a splitter to the Google TV and an HDMI capture dongle. The dongle sends preview video over USB to HyperHDR on the Raspberry Pi. HyperHDR drives the Ambilight LEDs and passes preview frames over a loopback WebSocket to the Python ad detector. The detector fetches RSS stories and sends HTTP display and clear commands directly to the Google TV overlay app.</desc>
+  <defs>
+    <marker id="hdmi-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="#b54a12"/></marker>
+    <marker id="usb-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="#2461ad"/></marker>
+    <marker id="net-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="#147765"/></marker>
+    <marker id="led-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="#8042a2"/></marker>
+    <marker id="loop-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="#5d6e81"/></marker>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dce3ef"/></pattern>
+    <style>
+      text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#1b2b40}
+      .heading{font-size:48px;font-weight:700;letter-spacing:-1px}.description{font-size:20px;fill:#455971}
+      .title{font-size:23px;font-weight:700}.detail{font-size:16px;fill:#455971}.small{font-size:14px;fill:#53667c}.line-label{font-size:15px;font-weight:700}
+      .card{fill:#fff;stroke:#c6d1df;stroke-width:1.5}.device{fill:#ecf2fa;stroke:#b6c5d8;stroke-width:1.6}.module{fill:#fff;stroke:#c1cedd;stroke-width:1.35}
+      .hdmi,.usb,.net,.led,.loop{fill:none;stroke-linecap:round;stroke-linejoin:round}
+      .hdmi{stroke:#b54a12;stroke-width:5}.usb{stroke:#2461ad;stroke-width:3}.net{stroke:#147765;stroke-width:3.5;stroke-dasharray:10 7}.led{stroke:#8042a2;stroke-width:3.5;stroke-dasharray:13 5 2 5}.loop{stroke:#5d6e81;stroke-width:3.5;stroke-dasharray:1 7}
+      .c-hdmi{fill:#964013}.c-usb{fill:#2461ad}.c-net{fill:#147765}.c-led{fill:#8042a2}
+    </style>
+  </defs>
+  <rect width="1520" height="974" fill="#f4f7fc"/>
+  <rect x="36" y="136" width="1448" height="801" rx="22" fill="url(#grid)" stroke="#dce4ef"/>
+  <text class="heading" x="64" y="70">TV Dashboard wiring</text>
+  <text class="description" x="67" y="108">Fire TV, HDMI capture, Ambilight, and the ad overlay</text>
+
+  <!-- Connections sit beneath the device cards. -->
+  <path class="net" d="M184 283V322H50V434H64" marker-start="url(#net-arrow)"/>
+  <path class="hdmi" d="M304 413H393" marker-end="url(#hdmi-arrow)"/>
+  <path class="hdmi" d="M647 390H670V244H1080"/>
+  <path class="hdmi" d="M647 449H670V561H705" marker-end="url(#hdmi-arrow)"/>
+  <path class="led" d="M1045 621H970V752H935" marker-end="url(#led-arrow)"/>
+  <path class="net" d="M1396 748H1461V363H1400" marker-end="url(#net-arrow)"/>
+  <path class="net" d="M1220 856V784" marker-end="url(#net-arrow)"/>
+
+  <rect class="card" x="64" y="164" width="322" height="119" rx="14"/>
+  <text class="title" x="84" y="196">Dashboard backend</text>
+  <text class="detail" x="84" y="222">Python · Runs on any host</text>
+  <text class="small" x="84" y="245">News, weather, calendars, music, email</text>
+  <text class="small" x="84" y="266">and Home Assistant integrations</text>
+  <text class="line-label c-net" x="201" y="325">Dashboard API</text>
+
+  <rect class="card" x="64" y="355" width="240" height="142" rx="14"/>
+  <rect x="64" y="355" width="240" height="7" rx="4" fill="#264566"/>
+  <text class="title" x="84" y="398">Fire TV Stick</text>
+  <rect x="84" y="414" width="200" height="39" rx="8" fill="#e8f4f0" stroke="#147765" stroke-width="1.5"/>
+  <path class="net" d="M64 434H84" marker-end="url(#net-arrow)"/>
+  <text class="line-label c-net" x="100" y="439">Dashboard app</text>
+  <text class="detail" x="84" y="477">Streaming apps</text>
+
+  <rect class="card" x="393" y="365" width="254" height="112" rx="14"/>
+  <rect x="393" y="365" width="254" height="7" rx="4" fill="#b54a12"/>
+  <text class="title" x="413" y="407">HDMI splitter</text>
+  <text class="detail" x="413" y="437">Sewell EchoSplit SW-33063</text>
+  <text class="line-label c-hdmi" x="784" y="225">HDMI to TV</text>
+  <text class="line-label c-hdmi" x="681" y="488">HDMI capture branch</text>
+
+  <rect class="card" x="705" y="510" width="230" height="117" rx="14"/>
+  <text class="title" x="723" y="548">HDMI capture</text>
+  <text class="title" x="723" y="575">dongle</text>
+  <text class="detail" x="723" y="604">HDMI input · USB output</text>
+
+  <rect class="device" x="1080" y="160" width="348" height="282" rx="18"/>
+  <text class="title" x="1102" y="197">Google TV / Android TV</text>
+  <path d="M1080 244h21" class="hdmi" marker-end="url(#hdmi-arrow)"/>
+  <rect x="1102" y="220" width="298" height="65" rx="10" fill="#20354f"/>
+  <text x="1122" y="246" font-size="18" fill="#fff" style="fill:#fff;font-weight:700">Fire TV picture and audio</text>
+  <text x="1122" y="269" font-size="14" fill="#dbe6f7" style="fill:#dbe6f7">Displayed from the HDMI input</text>
+  <rect class="module" x="1102" y="312" width="298" height="101" rx="10"/>
+  <text class="title" x="1120" y="343">Overlay app</text>
+  <text class="detail" x="1120" y="369">Covers ads and can show news</text>
+  <text class="detail" x="1120" y="391">Mutes and restores audio</text>
+  <path class="net" d="M1428 363H1400" marker-end="url(#net-arrow)"/>
+  <text class="line-label c-net" x="1480" y="630" transform="rotate(-90 1480 630)">HTTP · Show / clear overlay</text>
+
+  <rect class="device" x="1020" y="501" width="408" height="313" rx="18"/>
+  <text class="title" x="1045" y="537">Raspberry Pi</text>
+  <rect class="module" x="1045" y="561" width="351" height="79" rx="11"/>
+  <text class="title" x="1064" y="592">HyperHDR</text>
+  <text class="detail" x="1064" y="618">Reads the dongle and drives Ambilight</text>
+  <path class="usb" d="M935 590H1045" marker-end="url(#usb-arrow)"/>
+  <path class="usb" d="M935 598H1026"/>
+  <text class="line-label c-usb" x="952" y="577">USB</text>
+  <path class="led" d="M1045 621H1020"/>
+  <path class="loop" d="M1218 640V710" marker-end="url(#loop-arrow)"/>
+  <text class="small" x="1234" y="670">Preview frames</text>
+  <text class="small" x="1234" y="690">Local WebSocket</text>
+  <rect class="module" x="1045" y="710" width="351" height="74" rx="11"/>
+  <text class="title" x="1064" y="741">Python ad detector</text>
+  <text class="detail" x="1064" y="767">Checks frames and controls the overlay</text>
+  <path class="net" d="M1396 748H1428"/>
+  <path class="net" d="M1220 814V784" marker-end="url(#net-arrow)"/>
+
+  <rect class="card" x="705" y="704" width="230" height="94" rx="14"/>
+  <text class="title" x="723" y="743">Ambilight LEDs</text>
+  <text class="detail" x="723" y="771">Behind the TV</text>
+  <text class="line-label c-led" x="983" y="735" transform="rotate(-90 983 735)">LED data</text>
+
+  <rect class="card" x="1055" y="856" width="330" height="57" rx="12"/>
+  <text class="detail" x="1073" y="891" style="font-weight:700">BBC World + Guardian RSS</text>
+
+  <rect class="card" x="64" y="608" width="575" height="276" rx="15"/>
+  <text class="title" x="84" y="646">Connection key</text>
+  <path class="hdmi" d="M88 680H158" marker-end="url(#hdmi-arrow)"/>
+  <text class="detail" x="180" y="686"><tspan font-weight="bold">HDMI</tspan><tspan> · Source picture and audio</tspan></text>
+  <path class="usb" d="M88 718H158" marker-end="url(#usb-arrow)"/>
+  <path class="usb" d="M88 726H145"/>
+  <text class="detail" x="180" y="727"><tspan font-weight="bold">USB</tspan><tspan> · Digital video from the capture dongle</tspan></text>
+  <path class="net" d="M88 762H158" marker-end="url(#net-arrow)"/>
+  <text class="detail" x="180" y="768"><tspan font-weight="bold">Network</tspan><tspan> · Dashboard API, RSS, overlay control</tspan></text>
+  <path class="led" d="M88 803H158" marker-end="url(#led-arrow)"/>
+  <text class="detail" x="180" y="809"><tspan font-weight="bold">LED data</tspan><tspan> · GPIO18 / PWM to the Ambilight strip</tspan></text>
+  <path class="loop" d="M88 844H158" marker-end="url(#loop-arrow)"/>
+  <text class="detail" x="180" y="850"><tspan font-weight="bold">Pi loopback</tspan><tspan> · Preview frames between apps on the Pi</tspan></text>
+</svg>
