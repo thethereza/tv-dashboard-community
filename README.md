@@ -1,4 +1,4 @@
-# TV Dashboard
+# TV Dashboard & Ad Blocking
 
 TV Dashboard is a self-hosted replacement dashboard for **Fire TV and Android TV**
 with optional **ad blocking** and a **home automation interface**. Use the TV
@@ -20,12 +20,18 @@ You can set up either system on its own.
 
 ## Dashboard
 
-The native app on the Fire TV Stick opens an authenticated connection to the
-Python backend on port 8766. It makes HTTP requests for screens and remote
-actions and receives screen updates over a WebSocket. The backend starts with
-demo data. When configured, it fetches weather, calendars, news and email,
-controls music, and sends actions to Home Assistant. The TV app launches
-installed streaming apps directly on the stick.
+The dashboard has two parts. A self-hosted Python server (FastAPI) gathers
+content from configured feeds and integrations, or uses sample data for the
+demo. It builds a versioned JSON screen with the widget types, their content
+and actions, and the screen's layout and theme. The Android TV or Fire TV app
+renders those widgets with Jetpack Compose.
+
+The TV fetches screens over authenticated HTTP on port 8766 and can refresh
+individual widgets as their data changes. A WebSocket carries backend update
+and overlay events. When you select a story or trigger a music or home
+automation control, the app sends an action ID to the server. The server can
+run the action, send back an updated screen or detail view, or tell the app to
+open a link in the browser. App shortcuts launch installed TV apps locally.
 
 Use the remote's directional buttons to move between panels, OK to open a
 detail view, and Back to return.
@@ -38,6 +44,43 @@ detail view, and Back to return.
 
 *The dashboard’s video screensaver with private fields masked. Background by
 [Colors Motion Graphics](https://www.pexels.com/video/pulsating-purple-and-blue-neon-kaleidoscope-36029108/).*
+
+### Android TV widgets
+
+Each panel has a `type` that selects a renderer and a `data` object for
+widget-specific fields. Panels also share fields for titles, layout, actions,
+and media URLs. Some widgets appear in detail views or need an optional
+integration.
+
+| Widget | What it does | Content it accepts |
+| --- | --- | --- |
+| Weather (`weather`) | Shows current conditions and forecasts. The compact view can also display indoor readings. | Current temperature, units, condition and icon, hourly temperatures and precipitation, daily highs and lows, and optional temperature, humidity and AQI readings. The live setup uses Open-Meteo and can add Home Assistant readings. |
+| Calendar (`agenda`) | Shows upcoming events or a week at a glance. | Event rows with a day, time, title and optional subtitle. The backend can populate these from configured calendar feeds. |
+| News (`news`) | Rotates through headlines in the overview and opens a story list. | A single headline and source or a list of briefings with titles, sources and optional thumbnails. The backend can populate them from RSS feeds. |
+| Email summary (`email`) | Shows a count and a list of messages that need attention. The live inbox is revealed with the remote. | Summary rows with a subject or title, a subtitle such as sender or next step, and optional glyphs. The optional email integration reads a validated local JSON file. |
+| Email detail (`email_detail`) | Opens a scrollable view for a selected message. | Labeled fields such as sender, subject, summary and suggested next step. |
+| List (`list`) | Provides selectable rows for news, calendar, email or custom content. | Row titles, subtitles, optional thumbnails, an action ID per selectable row and an optional empty-state message. |
+| Article (`article`) | Renders a story or event detail with optional artwork. | A title, plain-text body and optional `image_url`. |
+| Now playing (`music`) | Shows the active track, playback progress and available controls. | Track title, artist, source and timing, plus optional artwork, upcoming tracks and playback or source-selection actions. |
+| Source player (`music_player`) | Shows a dedicated MPD or Spotify player in the music detail view. | Source and playback state, title, artist and album, artwork, elapsed time and controls such as play/pause and browse. |
+| Music queue (`music_queue`) | Shows a scrollable queue, highlights the current track and lets you select tracks with assigned actions. | Ordered track rows with title, subtitle, duration, current-track flag and optional action IDs. |
+| Music library (`music_library`) | Opens a full-screen browser for a configured MPD or Spotify library. | Pages of artist, album, playlist or track entries, artwork URLs, navigation and playback actions, and a search query. |
+| Audio and home controls (`audio_controls`) | Displays room volume and sends actions such as changing volume, switching an amplifier or starting a Home Assistant scene. | Volume and status, plus rows of buttons with labels or glyphs, action IDs, and enabled or selected states. |
+| App shortcuts (`apps`) | Displays a dock and opens installed TV apps with the remote. | Button labels and action IDs, Android package mappings for installed app icons, and optional fallback glyphs and colors. |
+| Camera (`camera`) | Displays a preview image and plays the configured feed in the detail view. | An optional `image_url`, a compatible `stream_url` the TV can reach, and optional captions or status labels. |
+| Facts (`facts`) | Lays out labeled values, such as wind, humidity or sunset time. | `data.items` with a label and value for each reading. |
+| Chart (`chart`) | Plots a line for forecast or historical readings. | Labeled numeric points, optional timestamps, a summary and an optional source or status. |
+| Text (`text`) | Displays a plain title and body. | The panel's `title` and `body` fields. |
+| HTML (`html`) | Shows a text summary and displays static HTML in its detail view. | Inline HTML in the panel's `html` field. The WebView disables JavaScript and network loads. |
+
+The overview can also show an **OpenClaw chat** panel. It takes typed or dictated
+text and displays the conversation returned by the Python server's chat endpoint.
+The optional **video screensaver** takes a playlist of compatible MP4 files
+and reuses dashboard content such as weather, calendar, news and now playing.
+
+See the [screen JSON example](examples/screen.json) and
+[Python authoring example](backend/examples.py) for custom widgets and layouts.
+The [module guide](docs/modules/index.md) covers the live content sources.
 
 ### Run the demo
 
