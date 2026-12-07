@@ -1,4 +1,4 @@
-# TV Dashboard & Ad Blocking
+# TV Dashboard & Ad Blocking (i.e. Netflix)
 
 TV Dashboard is a self-hosted replacement dashboard for **Fire TV and Android TV**
 with optional **ad blocking** and a **home automation interface**. Use the TV
