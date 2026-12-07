@@ -6,6 +6,9 @@ remote to launch apps, check weather and calendars, browse news, control music,
 and run configured Home Assistant actions, such as switching an amplifier or
 starting a movie scene.
 
+> **AI development disclosure**
+> This project was developed with the help of AI coding agents.
+
 ## System overview
 
 ![Wiring diagram showing the Fire TV Dashboard app and Python backend, HDMI splitter, USB capture into the Raspberry Pi, HyperHDR and Ambilight, and the ad overlay on Google TV](docs/diagrams/tv-dashboard-wiring.png)
