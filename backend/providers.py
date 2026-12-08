@@ -456,6 +456,8 @@ class Content:
         fn = {
             "audio": audio_controls.status,
             "environment": environment_provider.environment,
+            "sensor_readings": environment_provider.sensor_readings,
+            "sensor_history": environment_provider.sensor_history,
             "weather_history": environment_provider.history,
             "weather_observations": city_weather.observations,
             "weather_rain_history": environment_provider.rain_history,
@@ -496,6 +498,8 @@ class Content:
         periods = {
             "audio": 5,
             "environment": 5,
+            "sensor_readings": 5,
+            "sensor_history": 300,
             "weather_history": 300,
             "weather_observations": 600,
             "weather_rain_history": 300,

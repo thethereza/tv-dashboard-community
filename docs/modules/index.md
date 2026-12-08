@@ -27,3 +27,22 @@ services behind a trusted network boundary. Use the [systemd examples](../../exa
 for separate, unprivileged services if you need automatic Linux startup.
 
 The HDMI ad blocker can run on its own. See the [ad-blocking setup guide](ad-blocking.md).
+
+## Home Assistant sensor trends
+
+Enable `home_assistant`, set its URL and token file, and add a `trend_entities`
+object inside that section of `.runtime/content.json`. Replace these sample
+entity IDs with your own. You can configure any of the three rows.
+
+```json
+"trend_entities": {
+  "temperature": "sensor.example_outdoor_temperature",
+  "power": "sensor.example_power",
+  "aqi": "sensor.example_aqi"
+}
+```
+
+Open the dashboard Home screen to see this widget beside the app shortcuts.
+Readings refresh every five seconds. Home Assistant Recorder must track the
+entities for the three-hour charts, which refresh every five minutes. The
+existing `entities` mapping configures the weather panel independently.

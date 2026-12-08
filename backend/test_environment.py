@@ -49,3 +49,57 @@ def test_rain_intensity_units_history_and_current(monkeypatch):
     assert abs(result['points'][-1]['value']-.1)<.00001
     assert abs(result['points'][-2]['value']-.2)<.00001
     assert len(result['points'])==3
+
+
+def test_sensor_history_batches_entities_and_preserves_time_and_gaps(monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+
+    entities = {'temperature': 'sensor.demo_temperature', 'power': 'sensor.demo_power', 'aqi': 'sensor.demo_aqi'}
+    config = {'home_assistant': {'enabled': True, 'trend_entities': entities}}
+
+    def read(config, path):
+        request = urlsplit(path)
+        assert request.path.startswith('history/period/')
+        query = parse_qs(request.query)
+        assert set(query['filter_entity_id'][0].split(',')) == set(entities.values())
+        start = datetime.fromisoformat(request.path.rsplit('/', 1)[1])
+        end = datetime.fromisoformat(query['end_time'][0])
+        assert end - start == timedelta(hours=3)
+
+        def row(at, value, **fields):
+            return dict(fields, state=value, last_changed=at.isoformat())
+
+        return [
+            [row(start - timedelta(minutes=1), '17', entity_id='sensor.demo_aqi')],
+            [row(start + timedelta(hours=1), '650', entity_id='sensor.demo_power'),
+             row(start + timedelta(hours=2), 'unavailable')],
+        ]
+
+    monkeypatch.setattr(environment, 'read', read)
+    history = environment.sensor_history(config)
+    assert history['aqi'] == [{'position': 0, 'value': 17}]
+    assert history['power'] == [{'position': 1/3, 'value': 650}, {'position': 2/3, 'value': None}]
+    assert history['temperature'] == []
+
+
+def test_unconfigured_trends_do_not_query_home_assistant(monkeypatch):
+    def forbidden(config, path):
+        raise AssertionError("Unconfigured trends queried Home Assistant")
+
+    monkeypatch.setattr(environment, 'read', forbidden)
+    for config in ({}, SETTINGS, {'home_assistant': {'enabled': False, 'trend_entities': {'power': 'sensor.demo_power'}}}):
+        assert environment.sensor_readings(config) == {}
+        assert environment.sensor_history(config) == {}
+
+
+def test_live_trend_readings_request_only_configured_entities(monkeypatch):
+    config = {'home_assistant': {'enabled': True, 'trend_entities': {'power': 'sensor.demo_power'}}}
+
+    def read(config, path):
+        assert path == 'states/sensor.demo_power'
+        return {'state': '412.8', 'attributes': {'unit_of_measurement': 'W'}}
+
+    monkeypatch.setattr(environment, 'read', read)
+    assert environment.sensor_readings(config) == {
+        'power': {'value': '412.8', 'unit': 'W', 'updated': ''},
+    }

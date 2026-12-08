@@ -4,6 +4,7 @@ import json
 
 PERIODS = {
     'audio': 5, 'mpd': 1, 'spotify': 1, 'environment': 5, 'emails': 5,
+    'sensor_readings': 5, 'sensor_history': 300,
     'calendars': 300, 'news': 900, 'weather': 600,
     'weather_history': 300, 'weather_rain_history': 300,
     'weather_observations': 600, 'weather_gusts': 600,

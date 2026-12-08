@@ -150,17 +150,27 @@ fun DashboardScreen(
      }
     } else if(doc?.optString("layout")=="columns") {
      val main=panels.filter{it.optString("region","main")=="main"}
-     val rail=panels.filter{it.optString("region")=="rail"}
+     val sensors=panels.firstOrNull{it.optString("type")=="sensor_trends"}
+     val rail=panels.filter{it.optString("region")=="rail" && it!==sensors}
      val docks=panels.filter{it.optString("region")=="dock"}
      val showChat=doc.optString("id")=="home" && rail.none{it.optString("id")=="email" || it.optString("type")=="email"}
-     docks.forEachIndexed{i,item->Dock(item,p,if((item.optString("id")==returnPanel || (main.isEmpty() && rail.isEmpty())) && i==0)Modifier.focusRequester(first) else Modifier,dispatch,if(i==0)onScreensaver else null)}
-     if(docks.isNotEmpty()) Spacer(Modifier.height(12.dp))
+     val showDocks: @Composable () -> Unit = {
+      docks.forEachIndexed{i,item->Dock(item,p,if((item.optString("id")==returnPanel || (main.isEmpty() && rail.isEmpty())) && i==0)Modifier.focusRequester(first) else Modifier,dispatch,if(i==0)onScreensaver else null)}
+      if(docks.isNotEmpty()) Spacer(Modifier.height(12.dp))
+     }
+     if(sensors==null) showDocks()
      Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(12.dp)){
-      if(main.isNotEmpty()) LazyVerticalGrid(state=grid,columns=GridCells.Fixed(6),modifier=Modifier.weight(doc.optDouble("main_weight",2.0).toFloat()).fillMaxHeight(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-       items(main.size,key={main[it].getString("id")},span={GridItemSpan(main[it].optInt("span",2).coerceIn(1,6))}){i->PanelTile(main[i],p,t,(if(main[i].optString("id")==returnPanel || (panels.none{it.optString("id")==returnPanel} && i==0))Modifier.focusRequester(first) else Modifier).then(if(showChat && main[i].optString("id")=="weather")Modifier.focusRequester(weatherEntry).focusProperties{right=chatEntry} else Modifier),detail,dispatch)}
+      if(main.isNotEmpty() || (sensors!=null && docks.isNotEmpty())) {
+       Column(Modifier.weight(doc.optDouble("main_weight",2.0).toFloat()).fillMaxHeight()){
+        if(sensors!=null) showDocks()
+        LazyVerticalGrid(state=grid,columns=GridCells.Fixed(6),modifier=Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+         items(main.size,key={main[it].getString("id")},span={GridItemSpan(main[it].optInt("span",2).coerceIn(1,6))}){i->PanelTile(main[i],p,t,(if(main[i].optString("id")==returnPanel || (panels.none{it.optString("id")==returnPanel} && i==0))Modifier.focusRequester(first) else Modifier).then(if(showChat && main[i].optString("id")=="weather")Modifier.focusRequester(weatherEntry).focusProperties{right=chatEntry} else Modifier),detail,dispatch)}
+        }
+       }
       }
       Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(10.dp)){
-       if(showChat) { ChatPanel(chatEntry,weatherEntry) }
+       if(sensors!=null) SensorTrends(sensors,p,t,Modifier.fillMaxWidth().height(AppDockHeight * 2))
+       if(showChat) { Box(Modifier.weight(1f)){ChatPanel(chatEntry,weatherEntry)} }
        rail.forEachIndexed{i,item->Box(Modifier.weight(item.optInt("height",356).toFloat())){PanelTile(item,p,t,if(item.optString("id")==returnPanel || (main.isEmpty() && i==0))Modifier.focusRequester(first) else Modifier,detail,dispatch,true)}}
       }
      }
@@ -648,11 +658,13 @@ private fun panelsIdForAction(doc:JSONObject?,action:String):String{
  else Text(glyph,fontSize=19.sp,fontWeight=FontWeight.Bold,color=color(tint,"#8BD7E8"))
 }
 
+private val AppDockHeight = 54.dp
+
 @Composable private fun Dock(item:JSONObject,p:Palette,focus:Modifier,onAction:(String)->Unit,onScreensaver:(()->Unit)?=null){
  val actions=item.optJSONArray("actions")
  val icons=item.optJSONObject("data")?.optJSONArray("icons")
  val packages=(0 until (icons?.length() ?: 0)).associate{val icon=icons!!.getJSONObject(it);icon.optString("action_id") to icon.optString("package_name")}
- Row(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(16.dp)).background(p.panel.copy(alpha=.6f)).border(.65.dp,p.accent.copy(alpha=.1f),RoundedCornerShape(16.dp)).horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+ Row(Modifier.fillMaxWidth().height(AppDockHeight).clip(RoundedCornerShape(16.dp)).background(p.panel.copy(alpha=.6f)).border(.65.dp,p.accent.copy(alpha=.1f),RoundedCornerShape(16.dp)).horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
   if(onScreensaver!=null){
    DockButton("Screensaver",p,Modifier,onScreensaver){
     Canvas(Modifier.size(24.dp)){

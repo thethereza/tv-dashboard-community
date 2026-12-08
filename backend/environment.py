@@ -8,9 +8,9 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 try:
-    from .integrations import require
+    from .integrations import enabled, require
 except ImportError:
-    from integrations import require
+    from integrations import enabled, require
 
 
 def request(config, path, data=None):
@@ -31,18 +31,78 @@ def numeric(value):
     except (ValueError, TypeError):
         return None
 
+def read_state(config, entity):
+    data = read(config, 'states/' + entity)
+    value = numeric(data.get('state'))
+    unit = data.get('attributes', {}).get('unit_of_measurement', '')
+    return {'value': f'{value:g}' if value is not None else '—', 'unit': unit, 'updated': data.get('last_updated', '')}
+
+
 def environment(config):
     result = {}
     for key, entity in require(config, 'home_assistant').get('entities', {}).items():
         try:
-            data = read(config, 'states/' + entity)
-            value = numeric(data.get('state'))
-            unit = data.get('attributes', {}).get('unit_of_measurement', '')
-            result[key] = {'value': f'{value:g}' if value is not None else '—', 'unit': unit, 'updated': data.get('last_updated', '')}
+            result[key] = read_state(config, entity)
         except Exception:
             result[key] = {'value': '—', 'unit': '', 'updated': ''}
     result['source'] = 'Home Assistant'
     return result
+
+def trend_entities(config):
+    if not enabled(config, 'home_assistant'):
+        return {}
+    mapping = config['home_assistant'].get('trend_entities')
+    if not isinstance(mapping, dict):
+        return {}
+    return {
+        key: mapping[key].strip()
+        for key in ('temperature', 'power', 'aqi')
+        if isinstance(mapping.get(key), str) and mapping[key].strip()
+    }
+
+
+def sensor_readings(config):
+    entities = trend_entities(config)
+    readings = {}
+    for key, entity in entities.items():
+        try:
+            readings[key] = read_state(config, entity)
+        except (OSError, ValueError):
+            readings[key] = {'value': '—', 'unit': ''}
+    return readings
+
+
+def sensor_history(config):
+    entities = trend_entities(config)
+    if not entities:
+        return {}
+    end = datetime.now(timezone.utc)
+    start = end - timedelta(hours=3)
+    query = urlencode({
+        'filter_entity_id': ','.join(entities.values()),
+        'end_time': end.isoformat(),
+        'minimal_response': '',
+        'no_attributes': '',
+    })
+    rows = read(config, f'history/period/{start.isoformat()}?{query}')
+    by_entity = {series[0].get('entity_id'): series for series in rows if series}
+    series = {}
+    for key, entity in entities.items():
+        points = {}
+        for row in by_entity.get(entity, []):
+            timestamp = row.get('last_changed') or row.get('last_updated')
+            if not timestamp:
+                continue
+            at = datetime.fromisoformat(timestamp)
+            if at <= end:
+                # The recorder can return the state already active at the window start.
+                points[max(start, at)] = numeric(row.get('state'))
+        series[key] = [
+            {'position': (at - start) / (end - start), 'value': value}
+            for at, value in sorted(points.items())
+        ]
+    return series
+
 
 def history(config):
     zone = ZoneInfo(config.get('timezone', 'UTC'))

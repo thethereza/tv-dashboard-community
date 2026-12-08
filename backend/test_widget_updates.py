@@ -92,3 +92,41 @@ def test_slow_weather_cannot_delay_music_worker():
             for task in tasks:task.cancel()
             await asyncio.gather(*tasks,return_exceptions=True)
     asyncio.run(scenario())
+
+
+def test_optional_sensor_widget_updates_readings_and_history_independently(monkeypatch):
+    import live_screen
+
+    config = {}
+    monkeypatch.setattr(server, 'configuration', lambda: config)
+    monkeypatch.setattr(live_screen, 'configuration', lambda: config)
+    readings = {'power': {'value': '413', 'unit': 'W'}}
+    history = {'power': [{'position': .5, 'value': 410}]}
+    snapshots = {'sensor_readings': readings, 'sensor_history': history}
+    original_get = server.content.get
+
+    def snapshot(name):
+        if name in snapshots:
+            return {'state': 'ready', 'data': snapshots[name]}
+        return original_get(name)
+
+    monkeypatch.setattr(server.content, 'get', snapshot)
+
+    def updates(groups, screen_id='home'):
+        response = client.get('/widgets', params={'groups': groups, 'screen_id': screen_id}, headers=headers)
+        assert response.status_code == 200
+        return response.json()['data_updates']
+
+    def home_panels():
+        return {panel['id']: panel for panel in client.get('/screen', headers=headers).json()['panels']}
+
+    assert 'sensors' not in home_panels()
+    assert updates('sensor_readings,sensor_history') == {}
+    config['home_assistant'] = {'enabled': True, 'trend_entities': {'power': 'sensor.demo_power'}}
+    panel = home_panels()['sensors']
+    assert (panel['type'], panel['region'], panel['height']) == ('sensor_trends', 'rail', 108)
+    assert panel['data']['sensor_keys'] == ['power']
+    assert updates('music') == {}
+    assert updates('sensor_readings', 'weather') == {}
+    assert updates('sensor_readings') == {'sensors': {'sensor_readings': readings}}
+    assert updates('sensor_history') == {'sensors': {'sensor_history': history, 'sensor_history_status': 'ready'}}

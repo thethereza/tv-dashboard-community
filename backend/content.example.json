@@ -4,7 +4,7 @@
   "news": {"enabled": false, "feeds": []},
   "calendars": {"enabled": false, "feeds": []},
   "screensaver": {"enabled": false, "directory": "/srv/dashboard-media", "playlist": []},
-  "home_assistant": {"enabled": false, "url": "https://home-assistant.example", "token_file": ".runtime/ha-token", "entities": {}},
+  "home_assistant": {"enabled": false, "url": "https://home-assistant.example", "token_file": ".runtime/ha-token", "entities": {}, "trend_entities": {}},
   "noaa_observations": {"enabled": false, "station": ""},
   "mpd": {"enabled": false, "host": "127.0.0.1", "port": 6600, "music_directory": "/srv/music"},
   "spotify": {"enabled": false, "device_name": "Your Spotify player"},

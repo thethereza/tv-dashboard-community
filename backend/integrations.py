@@ -2,6 +2,7 @@
 
 PROVIDER_MODULE = {
     "audio": "home_assistant", "environment": "home_assistant",
+    "sensor_readings": "home_assistant", "sensor_history": "home_assistant",
     "weather_history": "home_assistant", "weather_rain_history": "home_assistant",
     "weather_observations": "noaa_observations", "weather_gusts": "weather",
     "emails": "important_email",

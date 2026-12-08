@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 try:
     from .providers import content, configuration
+    from .environment import trend_entities
     from .protocol import Panel, PanelAction, Screen
     from .widgets import (
         EmailDetailContent,
@@ -27,6 +28,7 @@ try:
     )
 except ImportError:
     from providers import content, configuration
+    from environment import trend_entities
     from protocol import Panel, PanelAction, Screen
     from widgets import (
         EmailDetailContent,
@@ -96,6 +98,20 @@ class LiveWidgets:
             render = renderers.get(panel.id)
             if render is not None:
                 render(panel)
+        if document.id == "home":
+            keys = list(trend_entities(self.config))
+            if keys:
+                readings = content.get("sensor_readings")
+                history = content.get("sensor_history")
+                document.panels.append(Panel(
+                    id="sensors", type="sensor_trends", title="Home Assistant",
+                    action_id="", region="rail", height=108, data={
+                        "sensor_keys": keys,
+                        "sensor_readings": readings["data"],
+                        "sensor_history": history["data"],
+                        "sensor_history_status": history["state"],
+                    },
+                ))
         if self.detail == "weather":
             self.weather_charts(document)
         return document

@@ -49,7 +49,14 @@ internal class WidgetUpdates(
   if(screen!=stamp){screen=stamp;next.clear()}
   val now=SystemClock.elapsedRealtime()
   if(now<retryAt)return
-  val periods=intervals(id)
+  val periods=intervals(id).toMutableMap()
+  val panels=current.optJSONArray("panels")
+  if(id=="home" && panels!=null && (0 until panels.length()).any {
+   panels.optJSONObject(it)?.optString("type")=="sensor_trends"
+  }){
+   periods["sensor_readings"]=5000L
+   periods["sensor_history"]=300000L
+  }
   val due=periods.keys.filter{now>=(next[it] ?: 0L)}
   if(due.isEmpty())return
   due.forEach{next[it]=now+periods.getValue(it)}

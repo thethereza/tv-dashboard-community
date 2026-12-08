@@ -577,7 +577,11 @@ def widget_patch(
     """Return only requested widget snapshots, never a navigation side effect."""
     check(authorization)
     selected = set(groups.split(','))
-    allowed = {'music','environment','emails','calendar','weather','news','clock','library'}
+    sensor_fields = {
+        'sensor_readings': ('sensor_readings',),
+        'sensor_history': ('sensor_history', 'sensor_history_status'),
+    }
+    allowed = {'music','environment','emails','calendar','weather','news','clock','library'} | sensor_fields.keys()
     if not selected or not selected <= allowed:
         raise HTTPException(400, "Unknown widget group")
     document = get_screen(authorization=authorization, screen_id=screen_id, x_dashboard_private=x_dashboard_private)
@@ -602,6 +606,11 @@ def widget_patch(
                     data['empty'] = 'No actionable email from the past week'
             patches.append(patch)
     data_updates = {}
+    sensor_keys = [key for group in selected & sensor_fields.keys() for key in sensor_fields[group]]
+    if sensor_keys:
+        for panel in document.panels:
+            if panel.id == 'sensors':
+                data_updates['sensors'] = {key: panel.data[key] for key in sensor_keys if key in panel.data}
     if 'environment' in selected and 'weather' not in selected:
         for panel in document.panels:
             if panel.id == 'weather':
@@ -621,6 +630,8 @@ def widget_patch(
                 from music_browse import decode
             library_source = decode(screen_id).source
         providers = {'music':[library_source] if library_source else ['mpd', 'spotify'], 'environment':['environment'], 'emails':['emails'], 'calendar':['calendars'], 'weather':['weather','weather_history','weather_rain_history','weather_observations','weather_gusts'], 'news':['news']}
+        if 'sensors' in data_updates:
+            providers.update({group: [group] for group in sensor_fields})
         retry = [group for group in selected if any(content.get(name)['state']=='loading' for name in providers.get(group,[]))]
     return {'screen_id':document.id,'panels':patches,'data_updates':data_updates,
             'header': {'clock':document.clock,'subtitle':document.subtitle,'badge':document.badge} if 'clock' in selected else {}, 'retry':retry}
